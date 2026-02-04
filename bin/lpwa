@@ -1,6 +1,5 @@
 #!/usr/bin/bash
 
-LOGGER_LEVEL="${LOGGER_LEVEL:-4}"
 include logger.sh
 
 # Sleep time in seconds
