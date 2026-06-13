@@ -64,7 +64,7 @@ function rsum {
     esep="${esep:1:-1}"
     tr -dc "${charset}" < /dev/urandom 2> >(sed 's/^tr:/rsum:/' >&2) | head -c "$((length * times))" | sed "s/\(.\{1,${length}\}\)/\1${esep}/g;s/${esep}$//"
     ${break_line} && echo '' 2> /dev/null
-    return
+    return 0
   }
 
   tr -dc "${charset}" < /dev/urandom 2> >(sed 's/^tr:/rsum:/' >&2) | head -c "${length}"
