@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 
-include barg.sh
+source barg.sh
 
 function wayshot::exit_msg {
   printf '\x1b[38;5;1m[ ERR ]\x1b[00m %b\n' "${*}" >&2

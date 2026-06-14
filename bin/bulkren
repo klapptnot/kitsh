@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 
-include rsum.sh
-include barg.sh
+source rsum.sh
+source barg.sh
 
 function image_metadata_get {
   local what="${1}"

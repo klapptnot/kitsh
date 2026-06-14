@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 
-include str_strip.sh
+source str_strip.sh
 
 # Initialize the SQLite database
 function initialize_db {

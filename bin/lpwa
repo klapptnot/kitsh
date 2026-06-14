@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 
-include logger.sh
+source logger.sh
 
 # Sleep time in seconds
 readonly SLEEP_TIME="${SLEEP_TIME:-5}"

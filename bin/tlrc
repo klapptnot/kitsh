@@ -1,7 +1,7 @@
 #!/usr/bin/bash
 
-include logger.sh
-include barg.sh
+source logger.sh
+source barg.sh
 
 declare -ag lyric_lines=()
 declare -g mpv_pid=''

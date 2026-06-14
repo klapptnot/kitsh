@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 
-include pct_encode.sh
+source pct_encode.sh
 
 # Genreate a URL param string based on a associative array
 # Usage:

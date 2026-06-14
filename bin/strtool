@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-include nucompletion-adapter.sh
+source nucompletion-adapter.sh
 
 BASHLIB_SCRIPTS="${BASHLIB_SCRIPTS:-$HOME/.config/bash/lib}"
 
