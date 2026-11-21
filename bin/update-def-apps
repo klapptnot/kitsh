@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 
-set -u
 source yaml.sh
 
 readonly XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME}/.config}"
