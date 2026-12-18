@@ -36,8 +36,8 @@ else
   }
 fi
 
-function log::crit  { ((LOGGER_EFFECTIVE_LEVEL > 0)) && _log::format 1 "${@}"; } >&2
-function log::err   { ((LOGGER_EFFECTIVE_LEVEL > 1)) && _log::format 2 "${@}"; } >&2
-function log::warn  { ((LOGGER_EFFECTIVE_LEVEL > 2)) && _log::format 3 "${@}"; } >&2
-function log::info  { ((LOGGER_EFFECTIVE_LEVEL > 3)) && _log::format 4 "${@}"; }
-function log::debug { ((LOGGER_EFFECTIVE_LEVEL > 4)) && _log::format 5 "${@}"; }
+function log::crit  { ((LOGGER_EFFECTIVE_LEVEL > 0)) && _log::format 1 "${@}" || true; } >&2
+function log::err   { ((LOGGER_EFFECTIVE_LEVEL > 1)) && _log::format 2 "${@}" || true; } >&2
+function log::warn  { ((LOGGER_EFFECTIVE_LEVEL > 2)) && _log::format 3 "${@}" || true; } >&2
+function log::info  { ((LOGGER_EFFECTIVE_LEVEL > 3)) && _log::format 4 "${@}" || true; }
+function log::debug { ((LOGGER_EFFECTIVE_LEVEL > 4)) && _log::format 5 "${@}" || true; }

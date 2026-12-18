@@ -27,12 +27,10 @@ function uninstall {
     echo "Warning: bstow not found, skipping symlink removal" >&2
   fi
 
-  [ -v TERMUX_APP__PACKAGE_NAME ] || {
-    if [[ -f "${SCRIPT_DIR}/lib/barg.sh" ]]; then
-      echo "Removing barg.sh from ${SCRIPT_DIR}/lib/..."
-      rm -f "${SCRIPT_DIR}/lib/barg.sh"
-    fi
-  }
+  if [[ -f "${SCRIPT_DIR}/lib/barg.sh" ]]; then
+    echo "Removing barg.sh from ${SCRIPT_DIR}/lib/..."
+    rm -f "${SCRIPT_DIR}/lib/barg.sh"
+  fi
 
   if [[ -f "${SCRIPT_DIR}/bin/bstow" ]]; then
     echo "Removing bstow from ${SCRIPT_DIR}/bin/..."
@@ -47,12 +45,10 @@ function install {
 
   mkdir -p "${LOCAL_BIN}"
 
-  [ -v TERMUX_APP__PACKAGE_NAME ] || {
-    echo "Downloading barg.sh to ${SCRIPT_DIR}/lib/..."
-    curl -fsSL https://raw.githubusercontent.com/klapptnot/barg.sh/main/barg.sh -o "${SCRIPT_DIR}/lib/barg.sh" || {
-      echo "Error: curl failed to download barg.sh to ${SCRIPT_DIR}/lib/" >&2
-      exit 1
-    }
+  echo "Downloading barg.sh to ${SCRIPT_DIR}/lib/..."
+  curl -fsSL https://raw.githubusercontent.com/klapptnot/barg.sh/main/barg.sh -o "${SCRIPT_DIR}/lib/barg.sh" || {
+    echo "Error: curl failed to download barg.sh to ${SCRIPT_DIR}/lib/" >&2
+    exit 1
   }
 
   echo "Downloading bstow to ${SCRIPT_DIR}/bin/..."

@@ -4,15 +4,17 @@ source barg.sh
 source logger.sh
 
 function get_file_hash {
-  ls -lh --time-style=full-iso "${SPAWN_WATCH_PATH}" 2>/dev/null | md5sum | cut -d ' ' -f 1
-}
+  ls -lh --time-style=full-iso "${SPAWN_WATCH_PATH}" 2> /dev/null | md5sum | cut -d ' ' -f 1
 
+}
 function time_parse {
+  local seconds minutes hours days t_sec d h m s
   IFS=':' read -r seconds minutes hours days
 
-  # Just to ensure that the seconds are the correct value
-  ((t_sec = (days * 24 * 60 * 60) + (hours * 60 * 60) + (minutes * 60) + seconds))
+  # force base-10 (10#), prevent 08 to be octal
+  ((t_sec = (10#${days:-0} * 86400) + (10#${hours:-0} * 3600) + (10#${minutes:-0} * 60) + 10#${seconds:-0}))
   ((d = t_sec / 86400, h = (t_sec % 86400) / 3600, m = (t_sec % 3600) / 60, s = t_sec % 60))
+
   local lll=('s')
   local t_str_a=()
   ((d > 0)) && t_str_a+=("${d} day${lll[1 - (d > 1)]}")
@@ -20,9 +22,8 @@ function time_parse {
   ((m > 0)) && t_str_a+=("${m} min${lll[1 - (m > 1)]}")
   ((s > 0)) && t_str_a+=("${s} sec${lll[1 - (s > 1)]}")
   local t_str="${t_str_a[*]}"
-  unset -v lll d h m s t_str_a
 
-  printf '%s %s\n' "${t_sec}" "${t_str}"
+  printf '%s%s\n' "${t_sec}" "${t_str:+ ${t_str}}"
 }
 
 function spawner {
@@ -32,13 +33,13 @@ function spawner {
   read -r USER_ID < <(id -u)
 
   if ${SPAWN_RESTART}; then
-    if pgrep -U "${USER_ID}" "${SPAWN_EXEC_LINE[0]}" &>/dev/null; then
+    if pgrep -U "${USER_ID}" "${SPAWN_EXEC_LINE[0]}" &> /dev/null; then
       pkill -U "${USER_ID}" --signal SIGKILL "${SPAWN_EXEC_LINE[0]}"
     fi
   fi
 
   ${SPAWN_GO_FS_ROOT} && {
-    cd / &>/dev/null || {
+    cd / &> /dev/null || {
       log::err "Failed to change dir to root (/)" && return
     }
   }
@@ -57,7 +58,7 @@ function main {
     "  \`-a/--run-at\` format is: seconds:minutes:hours:days, default: 0:0:0:0"
     "  \`-a/--run-at\` with -w/--watch-file format is the same as sleep command"
   )
-  barg::parse "${@}" <<BARG
+  barg::parse "${@}" << BARG
   #[always]
   meta {
     summary: "Command line tool to spawn processes"
@@ -84,12 +85,12 @@ BARG
 
   LOGGER_EFFECTIVE_LEVEL="$((SPAWN_LOGGER_LEVEL % 6))"
 
-  if ${SPAWN_WITH_UWSM} && ! command -v uwsm &>/dev/null; then
+  if ${SPAWN_WITH_UWSM} && ! command -v uwsm &> /dev/null; then
     log::err 'The command uwsm is not an executable'
     return 1
   fi
 
-  if ! command -v "${SPAWN_EXEC_LINE[0]}" &>/dev/null; then
+  if ! command -v "${SPAWN_EXEC_LINE[0]}" &> /dev/null; then
     log::err 'The command %s is not an executable' "${SPAWN_EXEC_LINE[0]}"
     return 1
   fi
@@ -105,8 +106,8 @@ BARG
   log::debug 'Command to run: %s' "${cmd_line}"
 
   [ -n "${SPAWN_WATCH_PATH}" ] && {
-    inotifywait --monitor --recursive --quiet -e modify,create,delete,move "${SPAWN_WATCH_PATH}" |
-      while read -r directory events filename; do
+    inotifywait --monitor --recursive --quiet -e modify,create,delete,move "${SPAWN_WATCH_PATH}" \
+      | while read -r directory events filename; do
         while read -t 0.1 -r _; do continue; done
         log::info 'Change detected!'
         setsid --fork spawn -r "${SPAWN_EXEC_LINE[@]}"
@@ -114,7 +115,7 @@ BARG
     return
   }
 
-  read -r t_sec t_str < <(time_parse <<<"${SPAWN_AT_TIME:-0:0:0:0}")
+  read -r t_sec t_str < <(time_parse <<< "${SPAWN_AT_TIME:-0:0:0:0}")
 
   if ((t_sec > 0)); then
     if ${SPAWN_RESTART}; then

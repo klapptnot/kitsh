@@ -13,6 +13,7 @@
 function print_vlist {
   local items=("${@}")
   local count="${#items[@]}"
+  ((count == 0)) && return 0
   read -r _ cols < <(stty size)
   local maxl=0
   for i in "${items[@]}"; do
@@ -20,6 +21,8 @@ function print_vlist {
   done
   local idl=$((maxl + 2))
   local iil=$((cols / idl))
+  ((iil > count)) && iil="${count}"
+  ((iil < 1)) && iil=1
   local lines=()
   local lct=$(((count / iil) - 1))
   local lri=$((count % iil))

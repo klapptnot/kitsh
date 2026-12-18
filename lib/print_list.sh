@@ -17,6 +17,7 @@ function print_list {
   local idl=$((maxl + 2))
   local iil=$((cols / idl))
   local i=1
+  ((iil < 1)) && iil=1
   for it in "${@}"; do
     printf "%-${idl}s" "${it}"
     (((i % iil) == 0)) && printf '\n'
