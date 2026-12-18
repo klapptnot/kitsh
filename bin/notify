@@ -318,45 +318,52 @@ function show_help {
 
 function main {
   barg::parse "${@}" << EOF
-  meta {
-    argv_zero: 'notify'
-    spare_args_var: 'NOTIFY_POSITIONAL_ARGS'
-    subcommand_required: true
+  {
+    meta {
+      name: "notify"
+      spare_args_var: "NOTIFY_POSITIONAL_ARGS"
+      subcommand_required: true
+    }
+
+    pin help -
+
+    command "send" {
+      meta { summary: "Send a notification" }
+      shape: str *str
+
+      def handler: enum ["dbus", "ntfy", "both"]
+      def priority: enum ["max", "high", "def", "low", "min"]
+
+      let h/handler :handler "dbus" => NOTIFY_NOTIFICATION_HANDLER "Select notification backend: D-Bus, ntfy.sh, or both"
+      let p/priority :priority "def" => NOTIFY_BOTH_PRIORITY "Set notification priority level for supported handlers"
+      let a/action :strs => NOTIFY_BOTH_ACTIONS "Add one or more actions/buttons to the notification"
+      let c/click :str "" => NOTIFY_BOTH_CLICK_ACTION "Action executed when the notification body is clicked"
+      let n/app-name :str "notify" => NOTIFY_DBUS_APP_NAME "Application name shown by the D-Bus notification service"
+      let d/desktop :str "" => NOTIFY_DBUS_DESKTOP_ENTRY "Desktop entry name used for notification integration"
+      let i/icon :str "notification-active" => NOTIFY_DBUS_ICON "Icon name or path displayed in the D-Bus notification"
+      let I/replace :int "0" => NOTIFY_DBUS_REPLACE_ID "Replace an existing D-Bus notification by ID"
+      let s/sound :str "" => NOTIFY_DBUS_SOUND "Sound file or sound theme name to play with the notification"
+      let e/expire :int "-1" => NOTIFY_DBUS_EXPIRE_TIME "Time in milliseconds before the notification expires (-1 disables expiry)"
+      let r/remove :str "" => NOTIFY_DBUS_ACTION_REMOVE "Action identifier that removes the notification when triggered"
+      let C/category :str "" => NOTIFY_DBUS_CATEGORY "Notification category hint for the D-Bus server"
+      let v/as-icons :flag => NOTIFY_DBUS_ACTION_ICON "Interpret action labels as icon names instead of text"
+      let P/persist :flag => NOTIFY_DBUS_PERSIST "Keep notification visible after an action is performed"
+      let A/attach :str "" => NOTIFY_NTFY_ATTACHMENT "Attach a file or URL to the ntfy.sh notification"
+      let t/tags :strs => NOTIFY_NTFY_TAGS "Add one or more tags to the ntfy.sh notification"
+      let E/email :str "" => NOTIFY_NTFY_EMAIL "Send the ntfy.sh notification as an email"
+      let D/defer :str "" => NOTIFY_NTFY_DEFER "Schedule the ntfy.sh notification for a future time"
+      let T/topic :str "" => NOTIFY_NTFY_TOPIC "Override the default ntfy.sh topic for sending notifications"
+    }
+
+    command "pull" {
+      meta { summary: "Pull and display notifications from ntfy.sh" }
+      let T/topic :str "" => NOTIFY_NTFY_TOPIC "Specify which ntfy.sh topic to pull notifications from"
+    }
+
+    command "help" {
+      meta { summary: "Show this help message" }
+    }
   }
-
-  commands {
-    +send: "Send a notification"
-    pull: "Pull and display notifications from ntfy.sh"
-    help: "Show this help message"
-  }
-
-  @pull T/topic :str => NOTIFY_NTFY_TOPIC "Specify which ntfy.sh topic to pull notifications from"
-
-  @send h/handler [
-    "dbus" "ntfy" "both"
-  ] "dbus" => NOTIFY_NOTIFICATION_HANDLER "Select notification backend: D-Bus, ntfy.sh, or both"
-
-  @send p/priority [
-    "max" "high" "def" "low" "min"
-  ] "def" => NOTIFY_BOTH_PRIORITY "Set notification priority level for supported handlers"
-
-  @send a/action :strs => NOTIFY_BOTH_ACTIONS "Add one or more actions/buttons to the notification"
-  @send c/click :str => NOTIFY_BOTH_CLICK_ACTION "Action executed when the notification body is clicked"
-  @send n/app-name :str "notify" => NOTIFY_DBUS_APP_NAME "Application name shown by the D-Bus notification service"
-  @send d/desktop :str => NOTIFY_DBUS_DESKTOP_ENTRY "Desktop entry name used for notification integration"
-  @send i/icon :str "notification-active" => NOTIFY_DBUS_ICON "Icon name or path displayed in the D-Bus notification"
-  @send I/replace :int 0 => NOTIFY_DBUS_REPLACE_ID "Replace an existing D-Bus notification by ID"
-  @send s/sound :str => NOTIFY_DBUS_SOUND "Sound file or sound theme name to play with the notification"
-  @send e/expire :int -1 => NOTIFY_DBUS_EXPIRE_TIME "Time in milliseconds before the notification expires (-1 disables expiry)"
-  @send r/remove :str => NOTIFY_DBUS_ACTION_REMOVE "Action identifier that removes the notification when triggered"
-  @send C/category :str => NOTIFY_DBUS_CATEGORY "Notification category hint for the D-Bus server"
-  @send v/as-icons :flag => NOTIFY_DBUS_ACTION_ICON "Interpret action labels as icon names instead of text"
-  @send P/persist :flag => NOTIFY_DBUS_PERSIST "Keep notification visible after an action is performed"
-  @send A/attach :str => NOTIFY_NTFY_ATTACHMENT "Attach a file or URL to the ntfy.sh notification"
-  @send t/tags :strs => NOTIFY_NTFY_TAGS "Add one or more tags to the ntfy.sh notification"
-  @send E/email :str => NOTIFY_NTFY_EMAIL "Send the ntfy.sh notification as an email"
-  @send D/defer :str => NOTIFY_NTFY_DEFER "Schedule the ntfy.sh notification for a future time"
-  @send T/topic :str => NOTIFY_NTFY_TOPIC "Override the default ntfy.sh topic for sending notifications"
 EOF
   barg::unload
 

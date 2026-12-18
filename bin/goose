@@ -209,29 +209,38 @@ function google_search {
 function main {
   barg::parse "${@}" << BARG
   #[always]
-  meta {
-    summary: 'Command line tool for Google Search'
-    spare_args_var: 'GOOSE_QUERY'
-    spare_args_required: true
-    help_enabled: true
-    show_defaults: true
+  {
+    meta {
+      summary: "Command line tool for Google Search"
+      spare_args_var: "GOOSE_QUERY"
+      show_defaults: true
+    }
+
+    help
+
+    shape: str *str
+
+    def language: enum [$(IFS=,; printf '%s' "${ISO_LANG_CODES[*]@Q}")]
+    def logl: range 0..5
+
+    command "list" {
+      meta { summary: "Show all presets and exit" }
+    }
+
+    let t/timeout :num "5" => GOOSE_TIMEOUT "Number of seconds to wait for response"
+    let T/tries :int "5" => GOOSE_TRIES "Number of attempts to search Google"
+    let c/cookies :str "" => GOOSE_COOKIES "Cookies to send with the request"
+    let u/user-agent :str "Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0" => GOOSE_USER_AGENT "User-agent to send with the request"
+    let a/amount :int "10" => GOOSE_RESULT_AMOUNT "Number of results to return"
+    let l/language :language "" => GOOSE_LANGUAGE_RESTRICT "Restrict results to a selected language"
+    let d/date-range :str "" => GOOSE_DATE_RANGE "Date range as <start>:<end> of mm-dd-yyyy"
+    let s/skip :int "0" => GOOSE_RESULT_START "Number of results skipped"
+    let p/preset :str "" => GOOSE_PRESET "Use preset query format"
+    let C/command :strs => GOOSE_LAUNCH_WITH "Run command with each URL as params"
+    let j/json :flag => GOOSE_JSON_OUTPUT "Output results in JSON format"
+    pin let m/monochrome :flag => GOOSE_MONOCROME "Disable color output"
+    let L/logger :logl "4" => GOOSE_LOGGER_LEVEL "Logger verbosity level, 0 to disable logs"
   }
-
-  commands {list: "Show all presets and exit"}
-
-  @ t/timeout :num 5 => GOOSE_TIMEOUT "Number of seconds to wait for response"
-  @ T/tries :int 5 => GOOSE_TRIES "Number of attempts to search Google"
-  @ c/cookies :str => GOOSE_COOKIES "Cookies to send with the request"
-  @ u/user-agent :str "Mozilla/5.0 (X11; Linux x86_64; rv:132.0) Gecko/20100101 Firefox/132.0" => GOOSE_USER_AGENT "User-agent to send with the request"
-  @ a/amount :int 10 => GOOSE_RESULT_AMOUNT "Number of results to return"
-  @ l/language [${ISO_LANG_CODES[*]@Q}] => GOOSE_LANGUAGE_RESTRICT "Restrict results to a selected language"
-  @ d/date-range :str => GOOSE_DATE_RANGE "Date range as <start>:<end> of mm-dd-yyyy"
-  @ s/skip :int 0 => GOOSE_RESULT_START "Number of results skipped"
-  @ p/preset :str => GOOSE_PRESET "Use preset query format"
-  @ C/command :strs => GOOSE_LAUNCH_WITH "Run command with each URL as params"
-  @ j/json :flag => GOOSE_JSON_OUTPUT "Output results in JSON format"
-    m/monochrome :flag => GOOSE_MONOCROME "Disable color output"
-  @ L/logger :int 4 => GOOSE_LOGGER_LEVEL "Logger verbosity level, 0 to disable logs"
 BARG
   barg::unload
   LOGGER_EFFECTIVE_LEVEL="$((GOOSE_LOGGER_LEVEL % 6))"

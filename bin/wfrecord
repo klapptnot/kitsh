@@ -111,43 +111,46 @@ function wfrecord::record_window {
 function main {
   read -r USER_VIDS_DIR < <(xdg-user-dir VIDEOS)
 
-  local _epilog_lines=(
-    '{acc}Examples:\x1b[0m'
-    '  wfrecord'
-    '  wfrecord region --audio -r 60'
-    '  wfrecord window -c libx265 -t mkv'
-    "  wfrecord screen -f ~/Desktop -n 'demo_%H%M%S'"
-    "  wfrecord region -B '#00ff0040' -c av1 -q 50"
-  )
   barg::parse "${@}" << EOF
   #[always]
-  meta {
-    argv_zero: 'wfrecord'
-    summary: 'Wayland video recording utility'
-    spare_args_var: 'WFRECORD_EXTRAS'
-    epilog_lines: '_epilog_lines'
-    help_enabled: true
-    show_defaults: true
-    subcommand_required: true
+  {
+    meta {
+      name: "wfrecord"
+      summary: "Wayland video recording utility"
+      spare_args_var: "WFRECORD_EXTRAS"
+      epilog: "{acc}Examples{r}:\n  wfrecord\n  wfrecord region --audio -r 60\n  wfrecord window -c libx265 -t mkv\n  wfrecord screen -f ~/Desktop -n 'demo_%H%M%S'\n  wfrecord region -B '#00ff0040' -c av1 -q 50"
+      show_defaults: true
+      subcommand_required: true
+    }
+
+    help
+
+    def codec: enum ["libx264", "libx265", "av1"]
+    def container: enum ["mp4", "mkv", "webm"]
+
+    pin let a/audio :str "" => WFRECORD_ENABLE_AUDIO "Include audio from that source, @ to detect source"
+    pin let r/framerate :int "30" => WFRECORD_FRAMERATE "Recording framerate"
+    pin let c/codec :codec "libx264" => WFRECORD_CODEC "Video codec: libx264, libx265, av1"
+    pin let q/quality :str "" => WFRECORD_QUALITY "Video quality/bitrate"
+    pin let t/container :container "mp4" => WFRECORD_CONTAINER "Container format: mp4, mkv, webm"
+    pin let f/folder :str "${USER_VIDS_DIR}/Recordings" => WFRECORD_FOLDER "Output folder"
+    pin let n/filename :str "recording_%Y-%m-%d-%H-%M-%S" => WFRECORD_FILENAME_FORMAT "Filename format"
+
+    command "screen" {
+      meta { summary: "Record entire screen" }
+      let s/start-stop :flag => WFRECORD_SCREEN_START_STOP "Try to start recording, or stop current session"
+    }
+
+    command "region" {
+      meta { summary: "Record selected region" }
+      let B/bg-color :str "#ff464660" => WFRECORD_REGION_BG_COLOR "Region selection background color"
+      let C/border-color :str "#ff6b6bff" => WFRECORD_REGION_BORDER_COLOR "Region selection border color"
+    }
+
+    command "window" {
+      meta { summary: "Record selected window" }
+    }
   }
-
-  commands {
-    screen: "Record entire screen"
-    region: "Record selected region"
-    window: "Record selected window"
-  }
-
-  a/audio :str => WFRECORD_ENABLE_AUDIO "Include audio from that source, @ to detect source"
-  r/framerate :int 30 => WFRECORD_FRAMERATE "Recording framerate"
-  c/codec ["libx264" "libx265" "av1"] "libx264" => WFRECORD_CODEC "Video codec: libx264, libx265, av1"
-  q/quality :str => WFRECORD_QUALITY "Video quality/bitrate"
-  t/container ["mp4" "mkv" "webm"] "mp4" => WFRECORD_CONTAINER "Container format: mp4, mkv, webm"
-  f/folder :str "${USER_VIDS_DIR}/Recordings" => WFRECORD_FOLDER "Output folder"
-  n/filename :str "recording_%Y-%m-%d-%H-%M-%S" => WFRECORD_FILENAME_FORMAT "Filename format"
-
-  @region B/bg-color :str "#ff464660" => WFRECORD_REGION_BG_COLOR "Region selection background color"
-  @region C/border-color :str "#ff6b6bff" => WFRECORD_REGION_BORDER_COLOR "Region selection border color"
-  @screen s/start-stop :flag => WFRECORD_SCREEN_START_STOP "Try to start recording, or stop current session"
 EOF
   barg::unload
 

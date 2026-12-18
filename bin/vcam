@@ -248,57 +248,80 @@ function vcam::run_ffmpeg {
 }
 
 function main {
-  local _epilog_lines=(
-    '{acc}Examples:\x1b[0m'
-    '  vcam init --label "Ari Cam" --buffers 64'
-    '  vcam status'
-    '  vcam file ~/miku.png'
-    '  vcam region'
-  )
-
   barg::parse "${@}" << EOF
   #[always]
-  meta {
-    argv_zero: 'vcam'
-    summary: 'Customizable Virtual Camera Automator'
-    spare_args_var: 'VCAM_EXTRAS'
-    epilog_lines: '_epilog_lines'
-    show_defaults: true
-    help_enabled: true
-    subcommand_required: true
+  {
+    meta {
+      name: "vcam"
+      summary: "Customizable Virtual Camera Automator"
+      spare_args_var: "VCAM_EXTRAS"
+      epilog: "{acc}Examples{r}:\n  vcam init --label \"Ari Cam\" --buffers 64\n  vcam status\n  vcam file ~/miku.png\n  vcam region"
+      show_defaults: true
+      subcommand_required: true
+    }
+
+    help
+
+    pin let d/device :str "/dev/video2" => VCAM_DEVICE "Target device node"
+    pin let r/fps :int "30" => VCAM_FRAMERATE "Stream framerate"
+
+    command "init" {
+      meta { summary: "Configure and load v4l2loopback" }
+      let l/label :str "Virtual-Cam" => VCAM_LABEL "Card name for browser"
+      let b/buffers :int "32" => VCAM_BUFFERS "Max buffers (v4l2loopback)"
+      let e/exclusive :flag => VCAM_EXCLUSIVE "Exclusive caps"
+    }
+
+    command "status" {
+      meta { summary: "Show current vcam health and usage" }
+    }
+
+    command "close" {
+      meta { summary: "Unload v4l2loopback module" }
+    }
+
+    command "stop" {
+      meta { summary: "Kill active streams" }
+    }
+
+    command "file" {
+      meta { summary: "Stream media file" }
+      shape: str!
+      let t/trim :int "0" => VCAM_TRIM_END "Trim last 5 frames"
+      let s/slow :str "" => VCAM_SLOWDOWN "Slowdown factor (e.g. 0.5)"
+    }
+
+    command "screen" {
+      meta { summary: "Capture entire screen" }
+      let F/force-ffmpeg :flag => VCAM_FORCE_FFMPEG "Bypass wf-recorder"
+    }
+
+    command "region" {
+      meta { summary: "Capture region" }
+      let F/force-ffmpeg :flag => VCAM_FORCE_FFMPEG "Bypass wf-recorder"
+    }
+
+    command "window" {
+      meta { summary: "Capture active window" }
+      let F/force-ffmpeg :flag => VCAM_FORCE_FFMPEG "Bypass wf-recorder"
+    }
+
+    command "scrcpy" {
+      meta { summary: "Cast Android screen to cam" }
+    }
+
+    command "adbcam" {
+      meta {
+        summary: "Read cam from Android device"
+        spare_args_var: "VCAM_EXTRAS"
+      }
+      let c/cam-id :int "0" => VCAM_CAM_ID "Android camera ID to use"
+      let q/cam-size :str "1920x1080" => VCAM_CAM_SIZE "Android camera ID to use"
+    }
   }
-
-  commands {
-    init:   "Configure and load v4l2loopback"
-    status: "Show current vcam health and usage"
-    close:  "Unload v4l2loopback module"
-    stop:   "Kill active streams"
-    +file:  "Stream media file"
-    screen: "Capture entire screen"
-    region: "Capture region"
-    window: "Capture active window"
-    scrcpy: "Cast Android screen to cam"
-    *adbcam: "Read cam from Android device"
-  }
-
-  d/device :str "/dev/video2" => VCAM_DEVICE "Target device node"
-  r/fps :int 30 => VCAM_FRAMERATE "Stream framerate"
-
-  @adbcam c/cam-id :int 0 => VCAM_CAM_ID "Android camera ID to use"
-  @adbcam q/cam-size :str "1920x1080" => VCAM_CAM_SIZE "Android camera ID to use"
-
-  @screen F/force-ffmpeg :flag => VCAM_FORCE_FFMPEG "Bypass wf-recorder"
-  @region F/force-ffmpeg :flag => VCAM_FORCE_FFMPEG "Bypass wf-recorder"
-  @window F/force-ffmpeg :flag => VCAM_FORCE_FFMPEG "Bypass wf-recorder"
-
-  @init l/label :str "Virtual-Cam" => VCAM_LABEL "Card name for browser"
-  @init b/buffers :int 32 => VCAM_BUFFERS "Max buffers (v4l2loopback)"
-  @init e/exclusive :flag true => VCAM_EXCLUSIVE "Exclusive caps"
-
-  @file t/trim :int 0 => VCAM_TRIM_END "Trim last 5 frames"
-  @file s/slow :str => VCAM_SLOWDOWN "Slowdown factor (e.g. 0.5)"
 EOF
   barg::unload
+  if ${VCAM_EXCLUSIVE}; then VCAM_EXCLUSIVE=false; else VCAM_EXCLUSIVE=true; fi
 
   case "${BARG_SUBCOMMAND}" in
     init) vcam::init_module ;;

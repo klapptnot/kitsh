@@ -53,35 +53,35 @@ function spawner {
 }
 
 function main {
-  local _epilogs=(
-    "{acc}Note:\x1b[0m"
-    "  \`-a/--run-at\` format is: seconds:minutes:hours:days, default: 0:0:0:0"
-    "  \`-a/--run-at\` with -w/--watch-file format is the same as sleep command"
-  )
   barg::parse "${@}" << BARG
   #[always]
-  meta {
-    summary: "Command line tool to spawn processes"
-    spare_args_var: 'SPAWN_EXEC_LINE'
-    epilog_lines: '_epilogs'
-    spare_args_required: true
-    help_enabled: true
-    show_defaults: true
-  }
+  {
+    meta {
+      summary: "Command line tool to spawn processes"
+      spare_args_var: "SPAWN_EXEC_LINE"
+      epilog: "{acc}Note{r}:\n  \`-a/--run-at\` format is: seconds:minutes:hours:days, default: 0:0:0:0\n  \`-a/--run-at\` with -w/--watch-file format is the same as sleep command"
+      show_defaults: true
+    }
 
-  r/restart :flag => SPAWN_RESTART "Restart the process if it is already running"
-  c/cwd-root :flag => SPAWN_GO_FS_ROOT "Change PWD / to prevent locking CWD"
-  k/keep :flag true => SPAWN_IN_BACKGROUND "Do not detach from caller terminal"
-  w/watch :str => SPAWN_WATCH_PATH "Run when entry is updated, --run-at for interval"
-  a/run-at :str "" => SPAWN_AT_TIME "Time to wait before spawning the process"
-  g/as-gnome :flag => SPAWN_AS_GNOME "Launch the process as a GNOME session"
-  u/uwsm :flag => SPAWN_WITH_UWSM "Spawn process using uwsm"
-  L/logger :int 4 => SPAWN_LOGGER_LEVEL "Logging level"
+    help
+
+    shape: str *str
+
+    let r/restart :flag => SPAWN_RESTART "Restart the process if it is already running"
+    let c/cwd-root :flag => SPAWN_GO_FS_ROOT "Change PWD / to prevent locking CWD"
+    let k/keep :flag => SPAWN_IN_BACKGROUND "Do not detach from caller terminal"
+    let w/watch :str "" => SPAWN_WATCH_PATH "Run when entry is updated, --run-at for interval"
+    let a/run-at :str "" => SPAWN_AT_TIME "Time to wait before spawning the process"
+    let g/as-gnome :flag => SPAWN_AS_GNOME "Launch the process as a GNOME session"
+    let u/uwsm :flag => SPAWN_WITH_UWSM "Spawn process using uwsm"
+    let L/logger :int "4" => SPAWN_LOGGER_LEVEL "Logging level"
+  }
 BARG
   if [[ -n "${BARG_ARGV_TABLE[SPAWN_WATCH_PATH]}" && ! -e "${SPAWN_WATCH_PATH}" ]]; then
     barg::exit_msg "Directory not found" "Arg for '-w/--watch' must be an existing file or folder"
   fi
   barg::unload
+  if ${SPAWN_IN_BACKGROUND}; then SPAWN_IN_BACKGROUND=false; else SPAWN_IN_BACKGROUND=true; fi
 
   LOGGER_EFFECTIVE_LEVEL="$((SPAWN_LOGGER_LEVEL % 6))"
 

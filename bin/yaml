@@ -4,18 +4,22 @@ source barg.sh
 
 barg::parse "${@}" <<EOF
 #[always]
-meta {
-  argv_zero: 'yaml'
-  summary: 'simple yq-like utility using yaml.sh'
-  help_enabled: true
-  show_defaults: true
-  spare_args_var: 'POSITIONAL_ARGS'
-  spare_args_required: true
-}
+{
+  meta {
+    name: "yaml"
+    summary: "simple yq-like utility using yaml.sh"
+    show_defaults: true
+    spare_args_var: "POSITIONAL_ARGS"
+  }
 
-t/tab-size :int "2" => YM_PRINT_TAB_SIZE "Indentation per yaml level"
-r/raw :flag => YM_PRINT_RAW "If dot-path is a leaf, print raw value"
-m/no-color :flag => YM_PRINT_UNCOLORED "Print YAML document/node without colors"
+  help
+
+  shape: str *str
+
+  let t/tab-size :int "2" => YM_PRINT_TAB_SIZE "Indentation per yaml level"
+  let r/raw :flag => YM_PRINT_RAW "If dot-path is a leaf, print raw value"
+  let m/no-color :flag => YM_PRINT_UNCOLORED "Print YAML document/node without colors"
+}
 EOF
 
 [[ -z "${POSITIONAL_ARGS[0]}" ]] || [[ -z "${POSITIONAL_ARGS[1]}" && -t 0 ]] \

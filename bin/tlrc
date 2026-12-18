@@ -72,17 +72,20 @@ function record_timestamps {
 function main {
   barg::parse "${@}" << 'BARG'
   #[always]
-  meta {
-    summary: "Create a timed lyrics file"
-    help_enabled: true
-    show_defaults: true
-  }
+  {
+    meta {
+      summary: "Create a timed lyrics file"
+      show_defaults: true
+    }
 
-  ! s/song :str  => LYR_SONG_FILE "Audio file for playback"
-  ! i/input :str  => LYR_INPUT_FILE "Input text file with lyrics"
-  ! o/output :str => LYR_OUTPUT_FILE "Output file for timed lyrics"
-  m/mpv-socket :str "/tmp/mpv_socket" => LYR_MPV_SOCKET "Socket for mpv player"
-  f/force :flag => LYR_FILE_OVERWRITE "Overwrite output file if not empty"
+    help
+
+    set s/song :str => LYR_SONG_FILE "Audio file for playback"
+    set i/input :str => LYR_INPUT_FILE "Input text file with lyrics"
+    set o/output :str => LYR_OUTPUT_FILE "Output file for timed lyrics"
+    let m/mpv-socket :str "/tmp/mpv_socket" => LYR_MPV_SOCKET "Socket for mpv player"
+    let f/force :flag => LYR_FILE_OVERWRITE "Overwrite output file if not empty"
+  }
 BARG
   barg::unload
 

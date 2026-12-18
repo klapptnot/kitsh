@@ -48,23 +48,34 @@ function image_metadata_get {
 function main {
   barg::parse "${@}" << BARG
     #[always]
-    meta {
-      summary: "Bulk file remame"
-      spare_args_var: "PARAMS"
-      spare_args_required: true
-      help_enabled: true
-      allow_empty_values: true
+    {
+      meta {
+        summary: "Bulk file remame"
+        spare_args_var: "PARAMS"
+      }
+
+      help
+
+      shape: str!
+
+      set switch "src" => SRC_FLAG SRC_VALUE {
+        f/files :strs "List of files to rename"
+        F/folder :str "Directory containing files to rename"
+      }
+      let s/suffix :str "" => suffix "Suffix to add to filename"
+      let p/prefix :str "" => PREFIX "Prefix to add to filename"
+      let r/replace :str "" => REPLACE_STR "Replace pattern in filename"
+      let D/dry :flag => DRY_RUN "Dry run, show what would be done"
+      let I/ignore-folders :flag => IGNORE_FOLDERS "Ignore folders when renaming"
     }
-    f/files :strs => FILES "List of files to rename"
-    F/folder :str => FOLDER "Directory containing files to rename"
-    s/suffix :str => suffix "Suffix to add to filename"
-    p/prefix :str => PREFIX "Prefix to add to filename"
-    r/replace :str => REPLACE_STR "Replace pattern in filename"
-    D/dry :flag => DRY_RUN "Dry run, show what would be done"
-    I/ignore-folders :flag => IGNORE_FOLDERS "Ignore folders when renaming"
 BARG
 
-  [[ -n "${FILES}" && -n "${FOLDER}" ]] && barg::exit_msg "Uncompatible mix" "{acc}-f{r}/{acc}--files{r} is not allowed with {acc}-F{r}/{acc}--folder{r}"
+  declare -ga FILES=()
+  declare -g FOLDER=""
+  case "${SRC_FLAG}" in
+    files) FILES=("${SRC_VALUE[@]}") ;;
+    folder) FOLDER="${SRC_VALUE}" ;;
+  esac
   barg::unload
 
   declare -g FORMAT="${PARAMS[*]}"
